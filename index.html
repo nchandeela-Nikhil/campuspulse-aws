@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CampusPulse | Smart Campus Intelligence</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+:root {
+  --bg:#080b17;
+  --panel:rgba(19,25,47,.82);
+  --line:rgba(154,166,255,.13);
+  --muted:#8993b4;
+  --white:#f5f6ff;
+  --purple:#8874ff;
+  --cyan:#45d9f4;
+  --green:#40dda3;
+  --red:#ff6687;
+  --yellow:#ffc76b;
+}
+
+* {box-sizing:border-box}
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--white);
+  font-family:'DM Sans',sans-serif;
+  overflow-x:hidden;
+}
+button,input,select,textarea {font:inherit}
+button {cursor:pointer}
+a {color:inherit;text-decoration:none}
+
+.ambient {
+  position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+  radial-gradient(ellipse at 10% 15%,#30205a55,transparent 38%),
+  radial-gradient(ellipse at 90% 80%,#075b7250,transparent 38%);
+}
+.orb {
+  position:fixed;width:330px;height:330px;border-radius:50%;
+  filter:blur(100px);opacity:.14;z-index:-1;
+  animation:float 12s ease-in-out infinite alternate;
+  pointer-events:none;
+}
+.orb.one {background:#8059ff;top:10%;left:-180px}
+.orb.two {background:#00d9ed;right:-190px;bottom:5%;animation-delay:-5s}
+@keyframes float {
+  to {transform:translate(100px,80px) scale(1.3)}
+}
+@keyframes fadeUp {
+  from {opacity:0;transform:translateY(18px)}
+  to {opacity:1;transform:translateY(0)}
+}
+@keyframes pulse {
+  50% {opacity:.45;box-shadow:0 0 20px var(--green)}
+}
+@keyframes shine {
+  to {background-position:200% center}
+}
+@keyframes rotate {
+  to {transform:rotate(360deg)}
+}
+
+.app {display:flex;min-height:100vh}
+.sidebar {
+  width:245px;flex-shrink:0;
+  background:rgba(10,14,29,.88);
+  border-right:1px solid var(--line);
+  padding:25px 17px;
+  position:fixed;inset:0 auto 0 0;z-index:10;
+  backdrop-filter:blur(20px);
+}
+.brand {
+  display:flex;align-items:center;gap:11px;
+  padding:4px 9px 32px;
+  font:700 23px 'Space Grotesk';
+}
+.brand-icon {
+  width:39px;height:39px;border-radius:13px;
+  background:linear-gradient(135deg,#9175ff,#3ecff1);
+  display:grid;place-items:center;font-size:20px;
+  box-shadow:0 0 25px #8170ff55;
+}
+.brand span {color:#a394ff}
+.nav-label {
+  color:#626d8f;font-size:10px;font-weight:700;
+  letter-spacing:2px;padding:10px;
+}
+.nav {
+  display:flex;align-items:center;gap:12px;
+  padding:13px 12px;margin:5px 0;border-radius:10px;
+  color:#929cba;font-size:13px;transition:.25s;
+}
+.nav:hover,.nav.active {
+  color:white;background:linear-gradient(90deg,#8066ff30,#45d9f410);
+}
+.nav.active {border-left:3px solid var(--purple)}
+.nav-icon {width:21px;text-align:center;font-size:17px}
+.sidebar-bottom {
+  position:absolute;bottom:24px;left:17px;right:17px;
+}
+.profile {
+  border:1px solid var(--line);border-radius:14px;
+  padding:12px;display:flex;align-items:center;gap:10px;
+  background:#ffffff05;
+}
+.avatar {
+  width:35px;height:35px;border-radius:50%;
+  background:linear-gradient(135deg,#7c65ff,#35c8e6);
+  display:grid;place-items:center;font-weight:bold;
+}
+.profile small {color:var(--muted);display:block;margin-top:3px}
+
+.main {margin-left:245px;width:calc(100% - 245px);padding:0 35px 50px}
+.topbar {
+  height:76px;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;
+  gap:15px;
+}
+.breadcrumb {font-size:13px;color:var(--muted)}
+.breadcrumb b {color:white}
+.top-actions {display:flex;gap:12px;align-items:center}
+.live {
+  font-size:11px;color:var(--green);
+  display:flex;align-items:center;gap:8px;
+}
+.live:before {
+  content:'';width:7px;height:7px;border-radius:50%;
+  background:var(--green);animation:pulse 1.5s infinite;
+}
+.icon-btn {
+  width:38px;height:38px;border:1px solid var(--line);
+  background:var(--panel);color:white;border-radius:11px;
+}
+.mobile-menu {display:none}
+
+.welcome {
+  padding:32px 0 20px;
+  display:flex;justify-content:space-between;
+  align-items:center;gap:15px;
+  animation:fadeUp .6s ease both;
+}
+.eyebrow {
+  color:#a999ff;font-size:10px;font-weight:700;
+  letter-spacing:2px;margin-bottom:10px;
+}
+h1,h2,h3,p {margin-top:0}
+h1 {font:700 clamp(26px,4vw,36px) 'Space Grotesk';margin-bottom:9px}
+.gradient-text {
+  background:linear-gradient(90deg,#a99aff,#52dff1,#a99aff);
+  background-size:200%;color:transparent;
+  background-clip:text;animation:shine 6s linear infinite;
+}
+.sub {font-size:13px;color:var(--muted)}
+.primary {
+  padding:12px 18px;border:0;border-radius:10px;
+  background:linear-gradient(110deg,#8167ff,#4b9dff);
+  color:white;font-weight:700;font-size:12px;
+  box-shadow:0 8px 25px #7860ff35;transition:.25s;
+}
+.primary:hover {transform:translateY(-3px);box-shadow:0 10px 30px #7860ff65}
+
+.stats {
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:14px;margin:22px 0 25px;
+}
+.card {
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:16px;padding:19px;
+  backdrop-filter:blur(15px);
+  transition:.3s;animation:fadeUp .6s ease both;
+}
+.card:hover {transform:translateY(-4px);border-color:#8874ff70}
+.stat-top {display:flex;justify-content:space-between;align-items:center}
+.stat-icon {
+  width:38px;height:38px;border-radius:11px;
+  display:grid;place-items:center;font-size:17px;
+  background:#8874ff20;
+}
+.stat-label {font-size:11px;color:var(--muted)}
+.stat-value {font:700 30px 'Space Grotesk';margin:14px 0 5px}
+.stat-note {font-size:10px;color:#8491ad}
+
+.content-grid {
+  display:grid;grid-template-columns:1.55fr 1fr;
+  gap:17px;align-items:start;
+}
+.section-head {
+  display:flex;justify-content:space-between;
+  align-items:center;margin-bottom:18px;gap:10px;
+}
+.section-head h2 {font:600 17px 'Space Grotesk';margin:0}
+.small-label {font-size:10px;color:var(--muted)}
+.report-list {display:flex;flex-direction:column;gap:10px}
+.report-item {
+  border:1px solid var(--line);background:#ffffff04;
+  border-radius:12px;padding:14px;
+  display:flex;justify-content:space-between;gap:12px;
+  animation:fadeUp .35s ease both;
+}
+.report-item:hover {background:#ffffff08}
+.report-title {font-size:13px;font-weight:600;margin-bottom:6px}
+.report-meta {font-size:10px;color:var(--muted);line-height:1.8}
+.report-right {text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.pill {
+  font-size:9px;font-weight:700;padding:5px 9px;
+  border-radius:30px;white-space:nowrap;
+  background:#ffffff10;color:#c8d0e9;
+}
+.high {background:#ff66871c;color:#ff809a}
+.medium {background:#ffc76b1c;color:#ffc76b}
+.low {background:#40dda31c;color:#40dda3}
+.pending {background:#ffc76b1c;color:#ffc76b}
+.progress {background:#45d9f41c;color:#45d9f4}
+.resolved {background:#40dda31c;color:#40dda3}
+
+.filters {display:flex;gap:7px;flex-wrap:wrap;margin-bottom:15px}
+.filter {
+  border:1px solid var(--line);background:#ffffff05;
+  padding:8px 11px;border-radius:8px;
+  color:var(--muted);font-size:10px;
+}
+.filter.active {background:#8874ff27;color:white;border-color:#8874ff75}
+.search {
+  width:100%;padding:11px 13px;margin-bottom:14px;
+  border:1px solid var(--line);background:#090e20;
+  color:white;border-radius:9px;outline:none;font-size:11px;
+}
+.search:focus,input:focus,select:focus,textarea:focus {
+  border-color:#8874ff;box-shadow:0 0 0 3px #8874ff18;
+}
+.empty {text-align:center;padding:35px 10px;color:var(--muted);font-size:12px}
+
+.form-card {position:sticky;top:20px}
+.field {margin-bottom:14px}
+.field label {
+  display:block;color:#aeb8d2;font-size:11px;
+  font-weight:600;margin-bottom:8px;
+}
+.field input,.field select,.field textarea {
+  width:100%;border:1px solid var(--line);
+  background:#0b1124;color:white;border-radius:9px;
+  padding:12px;font-size:11px;outline:none;
+}
+.field textarea {height:90px;resize:vertical}
+.field select option {background:#11182c}
+.form-row {display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.submit {width:100%;padding:14px}
+.hint {font-size:10px;color:var(--muted);line-height:1.6;margin-top:12px}
+
+.ai-card {
+  margin-top:17px;border:1px solid #8b72ff45;
+  background:linear-gradient(130deg,#765cff17,#42d6f00a);
+  border-radius:15px;padding:17px;
+}
+.ai-title {font:600 13px 'Space Grotesk';margin-bottom:7px}
+.ai-card p {font-size:10px;color:var(--muted);line-height:1.7;margin:0}
+.ai-symbol {color:#b49fff;margin-right:6px}
+
+.toast {
+  position:fixed;bottom:25px;right:25px;z-index:50;
+  padding:15px 20px;border-radius:12px;
+  background:#182b37;border:1px solid #40dda360;
+  color:#b5ffdd;font-size:12px;
+  transform:translateY(100px);opacity:0;transition:.35s;
+}
+.toast.show {transform:translateY(0);opacity:1}
+
+footer {
+  text-align:center;padding:35px 0 5px;
+  font-size:10px;color:#66718f;
+}
+
+@media(max-width:1050px) {
+  .stats {grid-template-columns:repeat(2,1fr)}
+  .content-grid {grid-template-columns:1fr}
+  .form-card {position:static}
+}
+@media(max-width:700px) {
+  .sidebar {
+    transform:translateX(-100%);transition:.3s;
+    box-shadow:20px 0 60px #0008;
+  }
+  .sidebar.open {transform:translateX(0)}
+  .main {margin-left:0;width:100%;padding:0 16px 30px}
+  .mobile-menu {display:block}
+  .topbar {height:65px}
+  .welcome {align-items:flex-start;flex-direction:column}
+  .welcome .primary {width:100%}
+  .stats {gap:9px}
+  .card {padding:14px}
+  .stat-value {font-size:25px}
+  .form-row {grid-template-columns:1fr}
+  .report-item {flex-direction:column}
+  .report-right {flex-direction:row;justify-content:flex-start;align-items:center}
+}
+</style>
+</head>
+
+<body>
+<div class="ambient"></div>
+<div class="orb one"></div>
+<div class="orb two"></div>
+
+<div class="app">
+
+<aside class="sidebar" id="sidebar">
+  <div class="brand">
+    <div class="brand-icon">✦</div>
+    Campus<span>Pulse</span>
+  </div>
+
+  <div class="nav-label">WORKSPACE</div>
+  <a class="nav active" href="#dashboard"><span class="nav-icon">◈</span> Overview</a>
+  <a class="nav" href="#reports"><span class="nav-icon">▤</span> Issue Reports</a>
+  <a class="nav" href="#report-form"><span class="nav-icon">＋</span> Create Report</a>
+
+  <div class="nav-label" style="margin-top:25px">SYSTEM</div>
+  <a class="nav" href="#analytics"><span class="nav-icon">◷</span> Analytics</a>
+  <a class="nav" href="#ai-insights"><span class="nav-icon">✧</span> AI Insights</a>
+
+  <div class="sidebar-bottom">
+    <div class="profile">
+      <div class="avatar">CP</div>
+      <div><strong style="font-size:11px">Campus User</strong>
+      <small>Student Portal</small></div>
+    </div>
+  </div>
+</aside>
+
+<main class="main" id="dashboard">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:13px">
+      <button class="icon-btn mobile-menu" id="menuBtn">☰</button>
+      <div class="breadcrumb">Campus / <b>Overview</b></div>
+    </div>
+    <div class="top-actions">
+      <div class="live">SYSTEM ONLINE</div>
+      <button class="icon-btn" title="Notifications">♧</button>
+    </div>
+  </div>
+
+  <section class="welcome">
+    <div>
+      <div class="eyebrow">✦ CAMPUS INTELLIGENCE SYSTEM</div>
+      <h1>Welcome to <span class="gradient-text">CampusPulse.</span></h1>
+      <p class="sub">One campus. One platform. Better experiences.</p>
+    </div>
+    <button class="primary" id="newReport">＋ Create New Report</button>
+  </section>
+
+  <section class="stats" id="analytics">
+    <div class="card">
+      <div class="stat-top"><span class="stat-label">TOTAL REPORTS</span><span class="stat-icon">◈</span></div>
+      <div class="stat-value" id="total">0</div>
+      <div class="stat-note">All submitted issues</div>
+    </div>
+    <div class="card">
+      <div class="stat-top"><span class="stat-label">PENDING ISSUES</span><span class="stat-icon">◷</span></div>
+      <div class="stat-value" id="pendingCount">0</div>
+      <div class="stat-note">Awaiting attention</div>
+    </div>
+    <div class="card">
+      <div class="stat-top"><span class="stat-label">IN PROGRESS</span><span class="stat-icon">↗</span></div>
+      <div class="stat-value" id="progressCount">0</div>
+      <div class="stat-note">Currently being handled</div>
+    </div>
+    <div class="card">
+      <div class="stat-top"><span class="stat-label">RESOLVED</span><span class="stat-icon">✓</span></div>
+      <div class="stat-value" id="resolvedCount">0</div>
+      <div class="stat-note">Successfully completed</div>
+    </div>
+  </section>
+
+  <section class="content-grid">
+    <div>
+      <div class="card" id="reports">
+        <div class="section-head">
+          <h2>Campus Issue Feed</h2>
+          <span class="small-label" id="feedCount">0 RECORDS</span>
+        </div>
+
+        <input class="search" id="search" placeholder="⌕  Search reports, location or category...">
+
+        <div class="filters">
+          <button class="filter active" data-filter="All">All</button>
+          <button class="filter" data-filter="Pending">Pending</button>
+          <button class="filter" data-filter="In Progress">In Progress</button>
+          <button class="filter" data-filter="Resolved">Resolved</button>
+        </div>
+
+        <div class="report-list" id="reportList"></div>
+      </div>
+
+      <div class="ai-card" id="ai-insights">
+        <div class="ai-title"><span class="ai-symbol">✧</span> AI INSIGHTS ENGINE</div>
+        <p>AI-powered campus analysis is planned for the next development phase. Reports will eventually be categorized and summarized using Amazon Bedrock.</p>
+      </div>
+    </div>
+
+    <div>
+      <div class="card form-card" id="report-form">
+        <div class="section-head">
+          <div>
+            <h2>Submit an Issue</h2>
+            <span class="small-label">HELP US IMPROVE YOUR CAMPUS</span>
+          </div>
+          <span style="font-size:20px">✧</span>
+        </div>
+
+        <form id="issueForm">
+          <div class="field">
+            <label>ISSUE TITLE</label>
+            <input id="title" maxlength="90" placeholder="What happened?" required>
+          </div>
+
+          <div class="form-row">
+            <div class="field">
+              <label>CATEGORY</label>
+              <select id="category">
+                <option>Internet / Wi-Fi</option>
+                <option>Classroom Equipment</option>
+                <option>Cleanliness</option>
+                <option>Water Supply</option>
+                <option>Electricity</option>
+                <option>Safety</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>PRIORITY</label>
+              <select id="priority">
+                <option value="Low">Low</option>
+                <option value="Medium" selected>Medium</option>
+                <option value="High">High</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>CAMPUS LOCATION</label>
+            <input id="location" maxlength="80" placeholder="e.g. Academic Block" required>
+          </div>
+
+          <div class="field">
+            <label>DESCRIPTION</label>
+            <textarea id="description" maxlength="600" placeholder="Explain the issue in detail..." required></textarea>
+          </div>
+
+          <button class="primary submit" type="submit">Submit Report →</button>
+          <p class="hint">Your report will be stored in this browser's local demo storage. AWS integration is coming in a later phase.</p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <footer>CampusPulse © 2026 · Built for a smarter campus · Prototype v1.0</footer>
+</main>
+</div>
+
+<div class="toast" id="toast">✓ Report submitted successfully!</div>
+
+<script>
+const STORAGE_KEY = "campuspulse_v2";
+let currentFilter = "All";
+
+function loadReports() {
+  try {
+    const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    return Array.isArray(data) ? data.filter(r =>
+      r && typeof r.title === "string" &&
+      typeof r.id === "string" &&
+      ["Pending","In Progress","Resolved"].includes(r.status) &&
+      ["Low","Medium","High"].includes(r.priority)
+    ) : [];
+  } catch {
+    return [];
+  }
+}
+
+let reports = loadReports();
+
+function saveReports() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(reports));
+    return true;
+  } catch {
+    showToast("Storage unavailable. Could not save report.");
+    return false;
+  }
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",
+    '"':"&quot;","'":"&#39;"
+  })[c]);
+}
+
+function showToast(message) {
+  const toast = document.getElementById("toast");
+  toast.textContent = message;
+  toast.classList.add("show");
+  setTimeout(() => toast.classList.remove("show"), 2800);
+}
+
+function updateStats() {
+  document.getElementById("total").textContent = reports.length;
+  document.getElementById("pendingCount").textContent =
+    reports.filter(r => r.status === "Pending").length;
+  document.getElementById("progressCount").textContent =
+    reports.filter(r => r.status === "In Progress").length;
+  document.getElementById("resolvedCount").textContent =
+    reports.filter(r => r.status === "Resolved").length;
+}
+
+function renderReports() {
+  const query = document.getElementById("search").value.toLowerCase();
+
+  const filtered = reports.filter(r => {
+    const matchesFilter =
+      currentFilter === "All" || r.status === currentFilter;
+    const matchesSearch =
+      [r.title,r.category,r.location,r.description]
+      .some(v => v.toLowerCase().includes(query));
+    return matchesFilter && matchesSearch;
+  });
+
+  const list = document.getElementById("reportList");
+  document.getElementById("feedCount").textContent =
+    filtered.length + " RECORDS";
+
+  if (!filtered.length) {
+    list.innerHTML = '<div class="empty">✧<br><br>No reports found.<br>Try another filter or submit an issue.</div>';
+    return;
+  }
+
+  list.innerHTML = filtered.slice().reverse().map(r => `
+    <div class="report-item">
+      <div>
+        <div class="report-title">${escapeHTML(r.title)}</div>
+        <div class="report-meta">
+          ${escapeHTML(r.category)} · ${escapeHTML(r.location)}<br>
+          ${escapeHTML(r.id)} · ${escapeHTML(r.date)}
+        </div>
+      </div>
+      <div class="report-right">
+        <span class="pill ${r.priority.toLowerCase()}">${escapeHTML(r.priority)}</span>
+        <span class="pill ${r.status === "In Progress" ? "progress" : r.status.toLowerCase()}">${escapeHTML(r.status)}</span>
+        <select class="status-select" data-id="${escapeHTML(r.id)}"
+          aria-label="Change report status"
+          style="background:#10182c;color:#c9d3f0;border:1px solid #35415e;border-radius:6px;padding:5px;font-size:10px">
+          ${["Pending","In Progress","Resolved"].map(s =>
+            `<option value="${s}" ${r.status===s?"selected":""}>${s}</option>`
+          ).join("")}
+        </select>
+      </div>
+    </div>
+  `).join("");
+}
+
+function render() {
+  updateStats();
+  renderReports();
+}
+
+document.getElementById("issueForm").addEventListener("submit",e=>{
+  e.preventDefault();
+
+  const report = {
+    id:"CP-"+Date.now().toString().slice(-7),
+    title:document.getElementById("title").value.trim(),
+    category:document.getElementById("category").value,
+    priority:document.getElementById("priority").value,
+    location:document.getElementById("location").value.trim(),
+    description:document.getElementById("description").value.trim(),
+    status:"Pending",
+    date:new Date().toLocaleString()
+  };
+
+  if (!report.title || !report.location || !report.description) {
+    showToast("Please complete all fields.");
+    return;
+  }
+
+  reports.push(report);
+  if (!saveReports()) {
+    reports.pop();
+    return;
+  }
+
+  e.target.reset();
+  document.getElementById("priority").value = "Medium";
+  render();
+  showToast("✓ Campus issue submitted successfully!");
+});
+
+document.getElementById("reportList").addEventListener("change",e=>{
+  if (!e.target.matches(".status-select")) return;
+
+  const report = reports.find(r => r.id === e.target.dataset.id);
+  if (!report) return;
+
+  const oldStatus = report.status;
+  repo
+  
