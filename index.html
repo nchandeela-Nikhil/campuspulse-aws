@@ -485,9 +485,18 @@ let reports = loadReports();
 function saveReports() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(reports));
+
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+
+    if (saved.length !== reports.length) {
+      showToast("Report could not be verified in storage.");
+      return false;
+    }
+
     return true;
-  } catch {
-    showToast("Storage unavailable. Could not save report.");
+  } catch (error) {
+    console.error("Save error:", error);
+    showToast("Storage error: " + error.message);
     return false;
   }
 }
